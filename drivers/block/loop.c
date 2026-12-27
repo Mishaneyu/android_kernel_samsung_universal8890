@@ -191,6 +191,7 @@ static void __loop_update_dio(struct loop_device *lo, bool dio)
 	if (dio) {
 		if (queue_logical_block_size(lo->lo_queue) >= sb_bsize &&
 				!(lo->lo_offset & dio_align) &&
+				!(lo->lo_offset & (PAGE_SIZE - 1)) &&	/* S7 port */
 				mapping->a_ops->direct_IO &&
 				!lo->transfer)
 			use_dio = true;
@@ -198,6 +199,15 @@ static void __loop_update_dio(struct loop_device *lo, bool dio)
 			use_dio = false;
 	} else {
 		use_dio = false;
+	}
+
+	/* S7 port: a buffered fallback must not keep O_DIRECT on the backing file */
+	if (!use_dio && (file->f_flags & O_DIRECT)) {
+		spin_lock(&file->f_lock);
+		file->f_flags &= ~O_DIRECT;
+		spin_unlock(&file->f_lock);
+		pr_info("loop%d: offset %lld not aligned, using buffered I/O\n",
+			lo->lo_number, (long long)lo->lo_offset);
 	}
 
 	if (lo->use_dio == use_dio)
