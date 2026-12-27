@@ -14,7 +14,7 @@ Every change is a commit of its own on top of that.
 
 ## Which source belongs to which kernel
 
-The tag `beta1` is the source of the kernels in **Snow ROM 8890 Beta 1**:
+The branch [`beta1`](https://github.com/Mishaneyu/android_kernel_samsung_universal8890/tree/beta1) is the source of the kernels in **Snow ROM 8890 Beta 1**:
 
 | Device | Built | SHA-256 of the kernel (Image) |
 |---|---|---|
@@ -22,7 +22,7 @@ The tag `beta1` is the source of the kernels in **Snow ROM 8890 Beta 1**:
 | hero2lte | #1, 15 Dec 2026 | `de284b4c39011909e13138881a14831e217b4fd9191bcfe4b8b7a5466482e813` |
 | gracelte | #1, 15 Dec 2026 | `e402e1709a8ec3f5d69caf7e76326598651ee7862d6a73651d379c68d9592ae0` |
 
-Commits after the tag are for the next release.
+The branch `snowrom-4.4` goes on from there; its later commits are for the next release.
 
 ## Building
 
@@ -30,11 +30,12 @@ Ubuntu 24.04, 64-bit. The compiler is the one from Ubuntu, GCC 13.3.0.
 
 ```
 sudo apt install git make bc bison flex libssl-dev cpio python3 gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi
-git clone -b snowrom-4.4 --depth 100 https://github.com/Mishaneyu/android_kernel_samsung_universal8890 kernel
+git clone -b beta1 --depth 100 https://github.com/Mishaneyu/android_kernel_samsung_universal8890 kernel
 cd kernel
-git checkout beta1            # leave this out for the newest state
 ./build_snowrom.sh herolte    # or hero2lte, gracelte
 ```
+
+For the newest state, use `-b snowrom-4.4`.
 
 The kernel (`Image`) and the device trees (`dtb.img`) are then in `../out_herolte/arch/arm64/boot`.
 
