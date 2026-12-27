@@ -73,6 +73,9 @@ endif
 KBUILD_CFLAGS	+= $(lseinstr) $(vdso32)
 KBUILD_CFLAGS	+= -fno-pic
 KBUILD_CFLAGS	+= -fno-asynchronous-unwind-tables
+# s7port: old Samsung drivers write packed data into DMA-coherent (device-type) memory,
+# e.g. the pl330 microcode buffer; GCC 13 merges those into unaligned stores, which fault there.
+KBUILD_CFLAGS	+= -mstrict-align
 KBUILD_CFLAGS	+= $(call cc-option, -mpc-relative-literal-loads)
 KBUILD_CFLAGS	+= -fno-pic
 KBUILD_AFLAGS	+= $(lseinstr) $(vdso32)
