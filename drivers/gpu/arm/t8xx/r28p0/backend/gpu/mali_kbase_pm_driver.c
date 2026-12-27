@@ -682,8 +682,13 @@ static void shader_poweroff_timer_stop_callback(struct work_struct *data)
 	spin_lock_irqsave(&kbdev->hwaccess_lock, flags);
 
 	stt->cancel_queued = false;
-	if (kbdev->pm.backend.gpu_powered)
+	if (kbdev->pm.backend.gpu_powered) {
 		kbase_pm_update_state(kbdev);
+		/* With PLATFORM_POWER_DOWN_ONLY the cores never really go off,
+		 * so no power interrupt follows that would start a job which
+		 * arrived in the meantime. */
+		kbase_backend_slot_update(kbdev);
+	}
 
 	spin_unlock_irqrestore(&kbdev->hwaccess_lock, flags);
 }
