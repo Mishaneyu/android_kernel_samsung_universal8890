@@ -239,7 +239,7 @@ static int da9155_chg_get_property(struct power_supply *psy,
 	enum power_supply_property psp, union power_supply_propval *val)
 {
 	struct da9155_charger_data *charger =
-		container_of(psy, struct da9155_charger_data, psy_chg);
+		power_supply_get_drvdata(psy);
 
 	if (charger->cable_type == POWER_SUPPLY_TYPE_BATTERY) {
 		pr_info("%s: skip get_property(psp type = %d)\n", __func__, psp);
@@ -269,7 +269,7 @@ static int da9155_chg_set_property(struct power_supply *psy,
 	enum power_supply_property psp, const union power_supply_propval *val)
 {
 	struct da9155_charger_data *charger =
-		container_of(psy, struct da9155_charger_data, psy_chg);
+		power_supply_get_drvdata(psy);
 
 	switch (psp) {
 	case POWER_SUPPLY_PROP_CHARGING_ENABLED:
@@ -345,6 +345,7 @@ static int da9155_charger_probe(struct i2c_client *client,
 	struct device_node *of_node = client->dev.of_node;
 	struct da9155_charger_data *charger;
 	struct da9155_charger_platform_data *pdata = client->dev.platform_data;
+	struct power_supply_config psy_cfg = {};
 	int ret = 0;
 
 	pr_info("%s: DA9155 Charger Driver Loading\n", __func__);
@@ -375,18 +376,21 @@ static int da9155_charger_probe(struct i2c_client *client,
 	charger->pdata = pdata;
 	i2c_set_clientdata(client, charger);
 
-	charger->psy_chg.name			= "da9155-charger";
-	charger->psy_chg.type			= POWER_SUPPLY_TYPE_UNKNOWN;
-	charger->psy_chg.get_property	= da9155_chg_get_property;
-	charger->psy_chg.set_property	= da9155_chg_set_property;
-	charger->psy_chg.properties		= da9155_charger_props;
-	charger->psy_chg.num_properties	= ARRAY_SIZE(da9155_charger_props);
+	/* Snow ROM: 4.4 power_supply API */
+	charger->psy_chg_desc.name		= "da9155-charger";
+	charger->psy_chg_desc.type		= POWER_SUPPLY_TYPE_UNKNOWN;
+	charger->psy_chg_desc.get_property	= da9155_chg_get_property;
+	charger->psy_chg_desc.set_property	= da9155_chg_set_property;
+	charger->psy_chg_desc.properties	= da9155_charger_props;
+	charger->psy_chg_desc.num_properties	= ARRAY_SIZE(da9155_charger_props);
+	psy_cfg.of_node = charger->dev->of_node;
+	psy_cfg.drv_data = charger;
 
 	/* da9155_charger_initialize(charger); */
 	charger->cable_type = POWER_SUPPLY_TYPE_BATTERY;
 
-	ret = power_supply_register(charger->dev, &charger->psy_chg);
-	if (ret) {
+	charger->psy_chg = power_supply_register(charger->dev, &charger->psy_chg_desc, &psy_cfg);
+	if (IS_ERR(charger->psy_chg)) {
 		pr_err("%s: Failed to Register psy_chg\n", __func__);
 		ret = -1;
 		goto err_power_supply_register;
@@ -420,7 +424,7 @@ static int da9155_charger_probe(struct i2c_client *client,
 
 err_req_irq:
 err_create_wqueue:
-	power_supply_unregister(&charger->psy_chg);
+	power_supply_unregister(charger->psy_chg);
 err_power_supply_register:
 	mutex_destroy(&charger->io_lock);
 err_parse_dt:
@@ -437,7 +441,7 @@ static int da9155_charger_remove(struct i2c_client *client)
 
 	free_irq(charger->chg_irq, charger);
 	destroy_workqueue(charger->wqueue);
-	power_supply_unregister(&charger->psy_chg);
+	power_supply_unregister(charger->psy_chg);
 	mutex_destroy(&charger->io_lock);
 	kfree(charger->pdata);
 	kfree(charger);

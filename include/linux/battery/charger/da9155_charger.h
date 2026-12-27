@@ -225,7 +225,8 @@ struct da9155_charger_data {
 
 	struct da9155_charger_platform_data *pdata;
 
-	struct power_supply	psy_chg;
+	struct power_supply	*psy_chg;	/* Snow ROM: 4.4 API */
+	struct power_supply_desc	psy_chg_desc;
 	struct workqueue_struct *wqueue;
 	struct delayed_work	isr_work;
 

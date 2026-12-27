@@ -483,7 +483,7 @@ static int muic_handle_ccic_ATTACH(muic_data_t *pmuic, CC_NOTI_ATTACH_TYPEDEF *p
 		pr_info("%s: Attach\n", __func__);
 		pmuic->is_ccic_attach = true;
 		pmuic->is_ccic_afc_enable = pnoti->cable_type;
-#if !defined(CONFIG_SEC_FACTORY)
+#if !defined(CONFIG_SEC_FACTORY) && defined(CONFIG_MUIC_UNIVERSAL_MAX77865)	/* Snow ROM: max77865-only HV path; grace uses max77854 */
 		switch (pnoti->cable_type) {
 		case Rp_56K:
 			if (!pmuic->is_ccic_rp56_enable) {
