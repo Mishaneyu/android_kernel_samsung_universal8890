@@ -48,7 +48,8 @@ python3 scripts/snowrom_mkboot.py boot_backup.img ../out_herolte/arch/arm64/boot
 To get the same bytes as the released file, the build number and time have to be the same too, for example
 `KBUILD_BUILD_USER=root KBUILD_BUILD_HOST=vm KBUILD_BUILD_VERSION=9 KBUILD_BUILD_TIMESTAMP="Fri Dec 11 09:48:05 EET 2026"`.
 What then still differs is the time stamp in the Wi-Fi driver and the packed initramfs, the package revision of the compiler,
-and the build IDs.
+and the build IDs. The settings list inside the S7 kernel also has one line more (the Note7 board option, off);
+the code is the same.
 
 ## Changes
 
