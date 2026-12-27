@@ -60,7 +60,19 @@ config MACH_EXYNOS8890_HERO2LTE_EUR_OPEN
 	select EXYNOS_DTBTOOL
 	select PWRCAL
 
+config MACH_EXYNOS8890_GRACELTE_EUR_OPEN
+	bool "Galaxy Note7 / Note FE (SM-N930F / SM-N935F, Exynos 8890)"
+	depends on SOC_EXYNOS8890
+	select EXYNOS_DTBTOOL
+	select PWRCAL
+
 endchoice
+
+config MODEL_GRACELTE
+	bool
+	default y if MACH_EXYNOS8890_GRACELTE_EUR_OPEN
+	help
+	  Note7 / Note FE model flag used by the grace camera vendor config.
 
 endmenu
 
