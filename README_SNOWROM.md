@@ -14,13 +14,17 @@ Every change is a commit of its own on top of that.
 
 ## Which source belongs to which kernel
 
-The branch [`beta1`](https://github.com/Mishaneyu/android_kernel_samsung_universal8890/tree/beta1) is the source of the kernels in **Snow ROM 8890 Beta 1**:
+The branch [`beta1`](https://github.com/Mishaneyu/android_kernel_samsung_universal8890/tree/beta1) is the source of the kernels in **Snow ROM 8890 Beta 1** (flat v4 zip):
 
 | Device | Built | SHA-256 of the kernel (Image) |
 |---|---|---|
 | herolte | #9, 11 Dec 2026 | `57426df0ad659464c21afa32365fec5e5a8353adc02f4fb7d8aa0de5499446bd` |
-| hero2lte | #1, 15 Dec 2026 | `de284b4c39011909e13138881a14831e217b4fd9191bcfe4b8b7a5466482e813` |
-| gracelte | #1, 15 Dec 2026 | `e402e1709a8ec3f5d69caf7e76326598651ee7862d6a73651d379c68d9592ae0` |
+| hero2lte | #2, 27 Dec 2026 | `6122154a8ea5ba56e63f05b31af59d71db0fe4d8cdf7d6d117e30e5a75e79e57` |
+| gracelte | #2, 27 Dec 2026 | `34ffd3948a55c28f027aa09b48a1d1db3c2c0c8c01183ed5213dd189535f1552` |
+
+The zips before v4 had kernel #1 (15 Dec 2026) for hero2lte and gracelte, SHA-256 `de284b4c39011909e13138881a14831e217b4fd9191bcfe4b8b7a5466482e813`
+and `e402e1709a8ec3f5d69caf7e76326598651ee7862d6a73651d379c68d9592ae0`: the same source without `CONFIG_GPS_BCMxxxxx`.
+The herolte kernel is the same in all of them.
 
 The branch `snowrom-4.4` goes on from there; its later commits are for the next release.
 
