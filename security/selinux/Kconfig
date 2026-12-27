@@ -137,3 +137,12 @@ config SECURITY_SELINUX_POLICYDB_VERSION_MAX_VALUE
 	  installed under /etc/selinux/$SELINUXTYPE/policy, where
 	  SELINUXTYPE is defined in your /etc/selinux/config.
 
+
+config SECURITY_SELINUX_S7PORT_PERMISSIVE
+	bool "Keep SELinux permissive: ignore requests to enforce (S7 port development)"
+	depends on SECURITY_SELINUX_DEVELOP
+	default n
+	help
+	  Writes to /sys/fs/selinux/enforce are treated as 0, so userspace
+	  (e.g. init of a user build) cannot switch to enforcing mode.
+	  For bring-up only. Say N for production.
