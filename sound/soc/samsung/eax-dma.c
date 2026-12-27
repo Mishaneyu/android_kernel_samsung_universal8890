@@ -407,7 +407,9 @@ static void eax_adma_hw_params(unsigned long dma_period_bytes)
 		if (!di.params->ch) {
 			pr_err("EAXDMA: Failed to request DMA channel %s\n",
 				di.params->ch_name);
-			return;
+			di.params_init = false;
+			di.params_done = false;
+			goto out; /* s7port: was 'return' with di.mutex held */
 		}
 		di.params->ops->config(di.params->ch, &config);
 	}
@@ -444,6 +446,7 @@ static void eax_adma_hw_free(void)
 		if (di.params->ch) {
 			di.params->ops->flush(di.params->ch);
 			di.params->ops->release(di.params->ch, di.params->client);
+			di.params->ch = 0; /* s7port: never touch a released channel */
 		}
 
 		while (!waitqueue_active(&mixer_run_wq)) {
@@ -514,6 +517,13 @@ static void eax_adma_trigger(bool on)
 	spin_lock(&di.lock);
 
 	if (on) {
+		if (!di.params->ch || !di.params_init || !di.prepare_done) {
+			/* s7port: released or unprepared channel - starting it oopses in pl330 _setup_req */
+			pr_warn("EAXADMA: skip trigger, ch=%lx init=%d prepared=%d\n",
+				di.params->ch, di.params_init, di.prepare_done);
+			spin_unlock(&di.lock);
+			return;
+		}
 		di.running = on;
 		lpass_dma_enable(true);
 		lpass_inc_dram_usage_count();
